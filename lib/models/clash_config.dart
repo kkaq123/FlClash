@@ -2511,7 +2511,7 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     @JsonKey(name: 'external-controller-cors')
     bool externalControllerCors,
     @Default({}) Map<String, String> hosts,
-    @Default(true) @JsonKey(name: 'geo-auto-update') bool geoAutoUpdate,
+    @Default(false) @JsonKey(name: 'geo-auto-update') bool geoAutoUpdate,
     @Default(24) @JsonKey(name: 'geo-update-interval') int geoUpdateInterval,
     @Default(defaultTestUrl) @JsonKey(name: 'test-url') String testUrl,
     @Default({})

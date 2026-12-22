@@ -272,14 +272,7 @@ class ProxyGroupView extends ConsumerWidget {
           label: context.appLocalizations.delayTest,
           refreshingLabel: context.appLocalizations.testingDelay,
           refreshing: busy,
-          onRefresh: mobile
-              ? () {
-                  HapticFeedback.selectionClick();
-                  return ref
-                      .read(proxiesActionProvider.notifier)
-                      .delayTestPageGroup(group.name);
-                }
-              : null,
+          onRefresh: null,
           semanticChildCount: proxies.length,
           key: _getPageStorageKey(ref),
           controller: controller,

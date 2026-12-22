@@ -17,7 +17,7 @@ Map<String, dynamic> _$FilterToJson(_Filter instance) => <String, dynamic>{
 _AppSettingProps _$AppSettingPropsFromJson(
   Map<String, dynamic> json,
 ) => _AppSettingProps(
-  locale: json['locale'] as String?,
+  locale: json['locale'] as String? ?? 'zh',
   dashboardWidgets: json['dashboardWidgets'] == null
       ? defaultDashboardWidgets
       : dashboardWidgetsFromJson(json['dashboardWidgets'] as List?),
@@ -26,11 +26,11 @@ _AppSettingProps _$AppSettingPropsFromJson(
       : dashboardSlotsFromJson(json['dashboardSlots'] as List?),
   statusCardStyle:
       $enumDecodeNullable(_$StatusCardStyleEnumMap, json['statusCardStyle']) ??
-      StatusCardStyle.bloom,
+      StatusCardStyle.classic,
   statusCardExitAddress: json['statusCardExitAddress'] as bool? ?? true,
   memoryTrend: json['memoryTrend'] as bool? ?? false,
   onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool? ?? false,
-  trafficStatistics: json['trafficStatistics'] as bool? ?? true,
+  trafficStatistics: json['trafficStatistics'] as bool? ?? false,
   showNotificationStopAction:
       json['showNotificationStopAction'] as bool? ?? true,
   autoLaunch: json['autoLaunch'] as bool? ?? false,
@@ -46,15 +46,15 @@ _AppSettingProps _$AppSettingPropsFromJson(
         _readTabAnimation(json, 'tabAnimation'),
       ) ??
       TabAnimation.fade,
-  floatingNavigationBar: json['floatingNavigationBar'] as bool? ?? true,
-  autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? true,
+  floatingNavigationBar: json['floatingNavigationBar'] as bool? ?? false,
+  autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? false,
   updateChannel:
       $enumDecodeNullable(_$UpdateChannelEnumMap, json['updateChannel']) ??
       UpdateChannel.stable,
   sidebarExpanded:
       _readSidebarExpanded(json, 'sidebarExpanded') as bool? ?? true,
   acceptedDisclaimerVersion:
-      (json['acceptedDisclaimerVersion'] as num?)?.toInt() ?? 0,
+      (json['acceptedDisclaimerVersion'] as num?)?.toInt() ?? 1,
   minimizeOnExit: json['minimizeOnExit'] as bool? ?? true,
   hidden: json['hidden'] as bool? ?? false,
   developerMode: json['developerMode'] as bool? ?? false,
@@ -74,7 +74,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
           ?.map((e) => Filter.fromJson(e as Map<String, dynamic>))
           .toList() ??
       defaultFilters,
-  hideIp: json['hideIp'] as bool? ?? false,
+  hideIp: json['hideIp'] as bool? ?? true,
   editorLineWrap: json['editorLineWrap'] as bool? ?? false,
   editorFontSize:
       $enumDecodeNullable(_$EditorFontSizeEnumMap, json['editorFontSize']) ??

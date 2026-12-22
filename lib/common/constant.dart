@@ -79,7 +79,7 @@ double systemTextScaleOf(BuildContext context) {
 /// can outlast the guard below.
 const delayTestTimeoutOptions = [500, 1000, 2000, 5000, 8000];
 
-const defaultDelayTestTimeout = 8000;
+const defaultDelayTestTimeout = 2000;
 
 const delayTestGuardDuration = Duration(seconds: 30);
 

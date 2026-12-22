@@ -296,18 +296,18 @@ abstract class Filter with _$Filter {
 @freezed
 abstract class AppSettingProps with _$AppSettingProps {
   const factory AppSettingProps({
-    String? locale,
+    @Default('zh') String? locale,
     @Default(defaultDashboardWidgets)
     @JsonKey(fromJson: dashboardWidgetsFromJson)
     List<DashboardWidget> dashboardWidgets,
     @Default(defaultDashboardSlots)
     @JsonKey(fromJson: dashboardSlotsFromJson)
     List<DashboardWidget> dashboardSlots,
-    @Default(StatusCardStyle.bloom) StatusCardStyle statusCardStyle,
+    @Default(StatusCardStyle.classic) StatusCardStyle statusCardStyle,
     @Default(true) bool statusCardExitAddress,
     @Default(false) bool memoryTrend,
     @Default(false) bool onlyStatisticsProxy,
-    @Default(true) bool trafficStatistics,
+    @Default(false) bool trafficStatistics,
     @Default(true) bool showNotificationStopAction,
     @Default(false) bool autoLaunch,
     @Default(false) bool silentLaunch,
@@ -318,13 +318,13 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(TabAnimation.fade)
     @JsonKey(readValue: _readTabAnimation)
     TabAnimation tabAnimation,
-    @Default(true) bool floatingNavigationBar,
-    @Default(true) bool autoCheckUpdate,
+    @Default(false) bool floatingNavigationBar,
+    @Default(false) bool autoCheckUpdate,
     @Default(UpdateChannel.stable) UpdateChannel updateChannel,
     @Default(true)
     @JsonKey(readValue: _readSidebarExpanded)
     bool sidebarExpanded,
-    @Default(0) int acceptedDisclaimerVersion,
+    @Default(1) int acceptedDisclaimerVersion,
     @Default(true) bool minimizeOnExit,
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
@@ -336,7 +336,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @JsonKey(readValue: _readUserAgents)
     List<String> userAgents,
     @Default(defaultFilters) List<Filter> filters,
-    @Default(false) bool hideIp,
+    @Default(true) bool hideIp,
     @Default(false) bool editorLineWrap,
     @Default(EditorFontSize.standard) EditorFontSize editorFontSize,
     @Default([]) List<String> serviceOrder,

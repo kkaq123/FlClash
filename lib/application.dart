@@ -5,7 +5,6 @@ import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/manager/manager.dart';
 import 'package:fl_clash/plugins/app.dart';
@@ -113,7 +112,7 @@ class ApplicationState extends ConsumerState<Application> {
   }
 
   void _autoUpdateProfilesTask() {
-    _autoUpdateProfilesTaskTimer = Timer(const Duration(minutes: 20), () async {
+    _autoUpdateProfilesTaskTimer = Timer(const Duration(hours: 1), () async {
       await ref.read(resourcesActionProvider.notifier).autoUpdate();
       if (!mounted) {
         return;
@@ -146,9 +145,6 @@ class ApplicationState extends ConsumerState<Application> {
   Widget build(context) {
     return Consumer(
       builder: (_, ref, child) {
-        final locale = ref.watch(
-          appSettingProvider.select((state) => state.locale),
-        );
         final themeProps = ref.watch(themeSettingProvider);
         final textScale = themeProps.textScale;
         final prismApp = PrismApp(
@@ -169,8 +165,8 @@ class ApplicationState extends ConsumerState<Application> {
             );
           },
           title: appTitle(developerBuild: ref.watch(isDeveloperBuildProvider)),
-          locale: getLocaleForString(locale),
-          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('zh'),
+          supportedLocales: const [Locale('zh')],
           themeMode: themeProps.themeMode,
           theme: watchAppTheme(ref, Brightness.light),
           darkTheme: watchAppTheme(ref, Brightness.dark),

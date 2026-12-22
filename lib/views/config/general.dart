@@ -5,7 +5,6 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -266,45 +265,18 @@ class GeneralView extends ConsumerWidget {
 
   List<Widget> _startupItems(AppLocalizations appLocalizations) {
     return [
-      if (system.isDesktop || system.isAndroid)
-        _appSettingToggle(
-          title: (l) => l.autoLaunch,
-          select: (state) => state.autoLaunch,
-          update: (state, value) => state.copyWith(autoLaunch: value),
-        ),
-      if (system.isDesktop)
-        _appSettingToggle(
-          title: (l) => l.silentLaunch,
-          select: (state) => state.silentLaunch,
-          update: (state, value) => state.copyWith(silentLaunch: value),
-        ),
-      _appSettingToggle(
-        title: (l) => l.autoRun,
-        select: (state) => state.autoRun,
-        update: (state, value) => state.copyWith(autoRun: value),
-      ),
-      ListItem.open(
-        title: Text(appLocalizations.onDemand),
-        widget: const OnDemandView(),
-      ),
       _appSettingToggle(
         title: (l) => l.minimizeOnExit,
         select: (state) => state.minimizeOnExit,
         update: (state, value) => state.copyWith(minimizeOnExit: value),
       ),
-      if (system.isAndroid) ...[
-        _appSettingToggle(
-          title: (l) => l.exclude,
-          select: (state) => state.hidden,
-          update: (state, value) => state.copyWith(hidden: value),
-        ),
+      if (system.isAndroid)
         _appSettingToggle(
           title: (l) => l.showNotificationStopAction,
           select: (state) => state.showNotificationStopAction,
           update: (state, value) =>
               state.copyWith(showNotificationStopAction: value),
         ),
-      ],
     ];
   }
 
@@ -312,60 +284,28 @@ class GeneralView extends ConsumerWidget {
     required bool authentication,
     required bool externalController,
   }) {
-    return [
-      const PortItem(),
-      _clashToggle(
-        title: (l) => l.allowLan,
-        select: (state) => state.allowLan,
-        update: (state, value) => state.copyWith(allowLan: value),
-      ),
-      _clashToggle(
-        title: (l) => l.externalController,
-        select: (state) =>
-            state.externalController == ExternalControllerStatus.open,
-        update: (state, value) => state
-            .copyWith(
-              externalController: value
-                  ? ExternalControllerStatus.open
-                  : ExternalControllerStatus.close,
-            )
-            .ensureControllerSecret(),
-      ),
-      if (externalController) ...[
-        const ExternalControllerSecretItem(),
-        _clashToggle(
-          title: (l) => l.externalControllerCors,
-          select: (state) => state.externalControllerCors,
-          update: (state, value) =>
-              state.copyWith(externalControllerCors: value),
-        ),
-      ],
-      const AuthenticationItem(),
-      if (authentication) ...const [
-        AuthenticationAccountItem(),
-        AuthenticationPasswordItem(),
-      ],
-    ];
+    return [const PortItem()];
   }
 
   List<Widget> _connectionItems() {
     return [
       const DelayTestTimeoutItem(),
-      _appSettingToggle(
-        title: (l) => l.trafficUsage,
-        select: (state) => state.trafficStatistics,
-        update: (state, value) => state.copyWith(trafficStatistics: value),
+      Consumer(
+        builder: (context, ref, _) => ListItem(
+          title: Text(context.appLocalizations.geoResources),
+          subtitle: Text(context.appLocalizations.update),
+          onTap: () async {
+            final action = ref.read(geoResourceActionProvider.notifier);
+            for (final resource in GeoResource.values) {
+              await action.updateGeoResource(resource);
+            }
+          },
+        ),
       ),
-      const FindProcessItem(),
       _appSettingToggle(
         title: (l) => l.autoCloseConnections,
         select: (state) => state.closeConnections,
         update: (state, value) => state.copyWith(closeConnections: value),
-      ),
-      _appSettingToggle(
-        title: (l) => l.onlyStatisticsProxy,
-        select: (state) => state.onlyStatisticsProxy,
-        update: (state, value) => state.copyWith(onlyStatisticsProxy: value),
       ),
     ];
   }
@@ -425,12 +365,6 @@ class GeneralView extends ConsumerWidget {
           generateSection(
             title: appLocalizations.startupAndBackground,
             items: _startupItems(appLocalizations),
-            footer: appLocalizations.autoRunDesc,
-          ),
-          generateSection(
-            title: appLocalizations.requests,
-            items: _requestItems(),
-            footer: appLocalizations.checkCertificateDesc,
           ),
           generateSection(
             title: appLocalizations.inbound,
@@ -438,25 +372,10 @@ class GeneralView extends ConsumerWidget {
               authentication: authentication,
               externalController: externalController,
             ),
-            footer: [
-              appLocalizations.externalControllerDesc,
-              if (externalController)
-                appLocalizations.externalControllerCorsDesc,
-            ].join('\n'),
           ),
           generateSection(
             title: appLocalizations.connection,
             items: _connectionItems(),
-          ),
-          OverrideSection(
-            title: appLocalizations.core,
-            spec: _generalOverrideSpec,
-            items: _coreItems(),
-          ),
-          generateSection(
-            title: appLocalizations.logsAndDiagnostics,
-            items: _logItems(),
-            footer: appLocalizations.logcatDesc,
             last: true,
           ),
         ],

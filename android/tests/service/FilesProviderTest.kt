@@ -28,6 +28,9 @@ class FilesProviderTest {
         assertFalse(isProtectedFilesProviderPath(root, File(root, "mitm/modules/1.txt")))
         assertFalse(isProtectedFilesProviderPath(root, File(root, "mitm/resources")))
         assertFalse(isProtectedFilesProviderPath(root, File(root, "mitm/resources/script.js")))
-        assertFalse(isProtectedFilesProviderPath(root, File(root, "profiles/1.yaml")))
+        assertTrue(isProtectedFilesProviderPath(root, File(root, "profiles/1.yaml")))
+        assertTrue(isProtectedFilesProviderPath(root, File(root, "scripts/1.js")))
+        assertTrue(isProtectedFilesProviderPath(root, File(root, "providers/1.yaml")))
+        assertTrue(isProtectedFilesProviderPath(root, File(root, "usage.sqlite")))
     }
 }

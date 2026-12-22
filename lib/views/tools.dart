@@ -14,7 +14,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config/dns.dart';
-import 'config/mitm.dart';
 import 'config/network.dart';
 import 'config/tailscale.dart';
 import 'developer.dart';
@@ -78,34 +77,15 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   Widget _getSettingList() {
     return generateSection(
       title: context.appLocalizations.settings,
-      items: [
-        const _LocaleItem(),
-        const _ThemeItem(),
-        if (system.isDesktop) const _HotkeyItem(),
-        const _BackupItem(),
-        const _GeneralItem(),
-      ],
+      items: [const _ThemeItem(), const _BackupItem(), const _GeneralItem()],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final developerMode = ref.watch(
-      appSettingProvider.select((state) => state.developerMode),
-    );
-    final navigation = ref
-        .watch(moreToolsSelectorStateProvider)
-        .navigationItems;
-    final items = [
-      if (navigation.isNotEmpty)
-        generateSection(items: navigation.map(_buildNavigationMenuItem)),
-      _getCoreList(),
-      const MitmSection(),
-      _getSettingList(),
-      _getOtherList(developerMode),
-    ];
+    final items = [_getSettingList()];
     return Scaffold(
-      title: context.appLocalizations.tools,
+      title: context.appLocalizations.settings,
       isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
       body: Builder(
         builder: (context) => SectionsView.builder(

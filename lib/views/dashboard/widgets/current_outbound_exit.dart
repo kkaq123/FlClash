@@ -56,7 +56,7 @@ class UnknownFlag extends ExitFlag {
   const UnknownFlag();
 }
 
-class OutboundExitRow extends StatelessWidget {
+class OutboundExitRow extends ConsumerWidget {
   const OutboundExitRow({
     super.key,
     required this.info,
@@ -85,7 +85,7 @@ class OutboundExitRow extends StatelessWidget {
   final bool large;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
     final style = DashboardText.figure(
       context,
@@ -101,7 +101,9 @@ class OutboundExitRow extends StatelessWidget {
               shape: AppShape.xs,
               standsOff: true,
               child: PressRegion(
-                onTap: () => showIpQualitySheet(context, ip: info.ip),
+                onTap: () => ref
+                    .read(appSettingProvider.notifier)
+                    .update((state) => state.copyWith(hideIp: !state.hideIp)),
                 shape: AppShape.xs,
                 overlay: PressRegion.focusOverlay,
                 child: _IpText(ip: info.ip, style: style),

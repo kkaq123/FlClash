@@ -1,7 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
@@ -41,7 +40,7 @@ class _ExitStatusContentState extends ConsumerState<ExitStatusContent> {
   @override
   void initState() {
     super.initState();
-    _probe = ref.read(outboundIpProbeProvider.notifier)..watch(routedOutbound);
+    _probe = ref.read(outboundIpProbeProvider.notifier);
   }
 
   @override
@@ -51,10 +50,8 @@ class _ExitStatusContentState extends ConsumerState<ExitStatusContent> {
   }
 
   void _refresh(String? ip) {
+    _probe.watch(routedOutbound);
     _probe.refresh(const [routedOutbound]);
-    if (ip != null && ref.read(ipQualityProvider(ip)).hasError) {
-      ref.invalidate(ipQualityProvider(ip));
-    }
   }
 
   @override
@@ -65,13 +62,9 @@ class _ExitStatusContentState extends ConsumerState<ExitStatusContent> {
     final ipInfo = entry.value;
     final phase = entry.phase;
     final failed = phase == ProbePhase.failed && ipInfo == null;
-    final awaitingExit = ipInfo == null && !failed;
-    final qualityState = ipInfo == null
-        ? null
-        : ref.watch(ipQualityProvider(ipInfo.ip));
-    final quality = qualityState?.value;
-    final qualityLoading =
-        qualityState != null && quality == null && qualityState.isLoading;
+    final awaitingExit = ipInfo == null && phase == ProbePhase.probing;
+    const quality = null;
+    const qualityLoading = false;
     final countryCode = ipInfo?.countryCode ?? '';
     return _ExitColumn(
       header: widget.header,

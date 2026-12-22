@@ -49,22 +49,15 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
       ref.read(profilesActionProvider.notifier).updateProfiles();
 
   List<IconButtonData> _buildActions(List<Profile> profiles, bool mobile) {
-    final resources = IconButtonData(
-      glyph: AppGlyphs.resourceBox,
-      onPressed: () =>
-          BaseNavigator.push(context, const ProfileResourcesView()),
-      tooltip: context.appLocalizations.profileResources,
-    );
     if (profiles.isEmpty) {
-      return [resources];
+      return [];
     }
     return [
-      if (!mobile)
-        IconButtonData(
-          glyph: AppGlyphs.sync,
-          tooltip: context.appLocalizations.update,
-          onPressed: _update,
-        ),
+      IconButtonData(
+        glyph: AppGlyphs.sync,
+        tooltip: context.appLocalizations.update,
+        onPressed: _update,
+      ),
       IconButtonData(
         glyph: AppGlyphs.sort,
         onPressed: () {
@@ -77,7 +70,6 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         },
         tooltip: context.appLocalizations.profilesSort,
       ),
-      resources,
     ];
   }
 
@@ -112,7 +104,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
           spacing: spacing,
           picker: picker,
           refreshing: refreshing,
-          onRefresh: isMobile && refresh ? _update : null,
+          onRefresh: null,
         );
         return Scaffold(
           isLoading: isLoading || (!isMobile && refreshing),
@@ -451,21 +443,7 @@ class ProfileItem extends ConsumerWidget {
             renameProfile(context, ref, profile);
           },
         ),
-        PopupMenuItem(
-          glyph: AppGlyphs.eye,
-          label: appLocalizations.runtimeConfig,
-          onPressed: () {
-            _handlePreview(context);
-          },
-        ),
-      ] else
-        PopupMenuItem(
-          glyph: AppGlyphs.puzzle,
-          label: appLocalizations.extend,
-          onPressed: () {
-            _handlePushGenProfilePage(context, profile.id);
-          },
-        ),
+      ],
       if (isUrl)
         PopupMenuItem(
           glyph: AppGlyphs.sync,
@@ -477,13 +455,6 @@ class ProfileItem extends ConsumerWidget {
           glyph: AppGlyphs.moreCircle,
           label: appLocalizations.more,
           subItems: [
-            PopupMenuItem(
-              glyph: AppGlyphs.eye,
-              label: appLocalizations.runtimeConfig,
-              onPressed: () {
-                _handlePreview(context);
-              },
-            ),
             if (isUrl)
               PopupMenuItem(
                 glyph: AppGlyphs.copy,
