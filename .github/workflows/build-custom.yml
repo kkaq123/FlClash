@@ -1,0 +1,121 @@
+name: build-custom
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - custom
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+  GO_VERSION: '1.27.3'
+  NDK_VERSION: r28c
+  CA_BUNDLE: cacert-2026-09-25.pem
+  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+
+jobs:
+  android-arm64:
+    name: Android arm64 release APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Fetch CA certificates
+        shell: bash
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup NDK
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+          link-to-sdk: true
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # Fixed release signing comes from repository secrets only; the keystore
+      # itself is never committed. Without the secrets the build still runs and
+      # falls back to debug signing with a ".dev" applicationId suffix (see
+      # android/app/build.gradle.kts), so a test APK can never be mistaken for
+      # the fixed-signature build.
+      - name: Setup Android signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          {
+            echo "flutter.sdk=$FLUTTER_ROOT"
+            echo "sdk.dir=$ANDROID_HOME"
+          } > android/local.properties
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
+            chmod 600 android/app/keystore.jks
+            {
+              printf 'storeFile=%s\n' "$GITHUB_WORKSPACE/android/app/keystore.jks"
+              printf 'keyAlias=%s\n' "$SIGNING_KEY_ALIAS"
+              printf 'storePassword=%s\n' "$SIGNING_STORE_PASSWORD"
+              printf 'keyPassword=%s\n' "$SIGNING_KEY_PASSWORD"
+            } >> android/local.properties
+            echo "Fixed release signing configured from secrets."
+          else
+            echo "::warning::No KEYSTORE secret; building with debug signing and .dev suffix for compile verification only."
+          fi
+
+      - name: Get Flutter dependencies
+        run: |
+          flutter --version
+          flutter pub get
+
+      - name: Build arm64 release APK
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: dart tool/package.dart android --env stable --arch arm64 --targets apk -v
+
+      - name: Show APK info
+        run: |
+          ls -lh dist/
+          for apk in dist/*.apk; do
+            echo "== $apk"
+            "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | head -5 || true
+            "$ANDROID_HOME/build-tools/37.0.0/aapt" dump permissions "$apk" || true
+          done
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flclash-custom-arm64
+          path: dist/*.apk
+          if-no-files-found: error
